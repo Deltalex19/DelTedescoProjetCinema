@@ -1,0 +1,31 @@
+<div class="container">
+    <h4 class="mb-3">Dans les autres salles</h4>
+    <div class="row">
+        <!-- Boucle corrigée pour une liste MySQL -->
+        {% for element in catalogue %}
+            {% if not principal or element.id != principal.id %}
+            <div class="col-md-6 mb-4">
+                <a href="{{ url_for('cinema_detail', id_cinema=element.id) }}" class="film-link">
+                    <div class="row align-items-center p-2 border rounded shadow-sm {% if element.restriction_age == '-16 ans' %}zone-interdite{% endif %}">
+                        <div class="col-4">
+                            <img src="{{ url_for('static', filename='images/' + element.affiche) }}" class="img-fluid rounded shadow-sm" alt="{{ element.titre }}">
+                        </div>
+                        <div class="col-6">
+                            <h3 class="film">{{ element.titre }}</h3>
+                            <p>Durée : <strong>{{ element.duree }}</strong></p>
+                            <span class="badge {% if element.restriction_age == '-16 ans' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                {{ element.restriction_age }}
+                            </span>
+                        </div>
+                        <div class="col-2 text-center">
+                            {% if element.restriction_age == '-16 ans' %}
+                            <img src="{{ url_for('static', filename='images/interdiction-moins-de-16-ans.png') }}" class="img-fluid" alt="-16 ans" style="max-height: 50px;">
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>

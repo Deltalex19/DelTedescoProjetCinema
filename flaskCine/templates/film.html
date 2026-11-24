@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ cinema.titre }} - Détails</title>
+    <!-- LIEN BOOTSTRAP OFFICIEL CORRIGÉ -->
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+        .container-main {
+            background-color: #ffffff;
+            color: #212529;
+            padding: 30px;
+            border-radius: 4px;
+            margin-top: 40px;
+        }
+        .titre-film {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 2.5rem;
+        }
+        .logo-16 {
+            width: 40px;
+            height: 40px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="container-main shadow-lg">
+        <div class="row">
+            <div class="col-md-5 mb-4 mb-md-0">
+                <img src="{{ url_for('static', filename='images/' + cinema.affiche) }}" class="img-fluid rounded shadow" alt="Affiche {{ cinema.titre }}">
+            </div>
+
+            <div class="col-md-7">
+                <h1 class="titre-film mb-4">{{ cinema.titre }}</h1>
+
+                <h4 class="border-bottom pb-2">Informations</h4>
+                <p class="fs-5">
+                    Durée : <strong>{{ cinema.duree }}</strong>
+                    {% if cinema.interdit_16 %}
+                        <span class="ms-2">
+                            <img src="{{ url_for('static', filename='images/interdiction-moins-de-16-ans.png') }}" class="logo-16" alt="Interdit -16 ans">
+                        </span>
+                    {% endif %}
+                </p>
+
+                <h4 class="border-bottom pb-2 mt-4">Résumé</h4>
+                <p class="lead" style="text-align: justify; font-size: 1.05rem;">
+                    {{ cinema.resume }}
+                </p>
+
+                <div class="mt-5">
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Retour à l'accueil</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT BOOTSTRAP OFFICIEL CORRIGÉ -->
+<script src="https://jsdelivr.net"></script>
+</body>
+</html>
