@@ -1,0 +1,44 @@
+<form action="{{ url_for('enregistrer') }}" method="post" class="row g-3">
+
+    <div class="col-md-6">
+        <label for="titre" class="form-label">Titre du film</label>
+        <input type="text" class="form-control" id="titre" name="titre" required>
+    </div>
+
+    <div class="col-md-3">
+        <label for="duree" class="form-label">Durée (minutes)</label>
+        <input type="number" class="form-control" id="duree" name="duree" min="1" step="1" required>
+    </div>
+
+    <div class="col-md-3">
+        <label for="langue" class="form-label">Langue</label>
+        <select class="form-select" id="langue" name="langue">
+            <option value="francais">Français</option>
+            <option value="anglais">Anglais</option>
+            <option value="espagnol">Espagnol</option>
+            <option value="allemand">Allemand</option>
+            <option value="italien">Italien</option>
+        </select>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="interdit_16" name="interdit_16" value="oui">
+            <label class="form-check-label" for="interdit_16">Interdit aux moins de 16 ans</label>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label for="resume" class="form-label">Résumé</label>
+        <textarea class="form-control" id="resume" name="resume" rows="4"></textarea>
+    </div>
+
+    <div class="col-12">
+        <label for="affiche" class="form-label">Affiche (nom du fichier)</label>
+        <input type="text" class="form-control" id="affiche" name="affiche">
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+    </div>
+</form>

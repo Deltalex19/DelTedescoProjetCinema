@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block titre %}Film enregistré{% endblock %}
+
+{% block contenu %}
+<div class="container">
+    <div class="alert alert-success shadow-sm p-4">
+        <h4 class="alert-heading mb-3">Le film {{ titre }} est enregistré</h4>
+        <a href="{{ url_for('formulaire') }}" class="btn btn-success me-2">Ajouter un autre film</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">Retour à l'accueil</a>
+    </div>
+</div>
+{% endblock %}

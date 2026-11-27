@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block titre %}Nouvelle séance{% endblock %}
+
+{% block contenu %}
+<div class="container">
+    <h4 class="section-titre mb-3">Nouvelle séance</h4>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            {% include "_formulaire.html" %}
+        </div>
+    </div>
+</div>
+{% endblock %}
