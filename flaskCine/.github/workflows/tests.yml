@@ -1,0 +1,29 @@
+name: Tests du cinema Castor
+env:
+ DB_HOST: ${{ secrets.DB_HOST }}
+ DB_NAME: ${{ secrets.DB_NAME }}
+ DB_USER: ${{ secrets.DB_USER }}
+ DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+ DB_PORT: ${{ secrets.DB_PORT }}
+on:
+ push:
+   branches:
+     - main
+jobs:
+ tests:
+   runs-on: ubuntu-latest
+
+   defaults:
+     run:
+       working-directory: flaskCine
+   steps:
+     - name: Recuperer le code
+       uses: actions/checkout@v6
+     - name: Installer Python
+       uses: actions/setup-python@v6
+       with:
+         python-version: "3.12"
+     - name: Installer les dependances
+       run: pip install -r requirements.txt
+     - name: Executer les tests
+       run: python -m pytest
