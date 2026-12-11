@@ -1,5 +1,5 @@
 import pymysql
-from flask import Flask, render_template, request, abort
+from flask import Flask, render_template, request, abort, jsonify
 from config import Config
 
 app = Flask(__name__)
@@ -15,26 +15,51 @@ def get_db_connection():
     )
 
 
+# Requête des prochaines séances d'une salle (par NUMÉRO de salle, pas par id)
+QUERY_SEANCES_SALLE = """
+    SELECT seance.date_heure, film.titre, film.langue, film.interdit_16
+    FROM seance
+    JOIN salle ON seance.id_salle = salle.numero
+    JOIN film  ON seance.id_film  = film.id
+    WHERE salle.numero = %s
+      AND seance.date_heure >= NOW()
+    ORDER BY seance.date_heure ASC
+"""
+
+
+def version_film(langue):
+    """VF -> 'F', toute autre langue (VOSTR) -> 'O'."""
+    return "F" if langue == "francais" else "O"
+
+
+# ---------------------------------------------------------------
+# Gestion globale des erreurs de base de données (pages HTML)
+# ---------------------------------------------------------------
+@app.errorhandler(pymysql.MySQLError)
+def erreur_bdd(e):
+    print("Erreur BDD :", e)
+    return "<h1>Erreur</h1><p>La base de données est momentanément indisponible.</p>", 500
+
+
+# ---------------------------------------------------------------
+# Pages du site
+# ---------------------------------------------------------------
 @app.route('/')
 def index():
-    conn = get_db_connection()
-    try:
+    with get_db_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute("SELECT * FROM film")
             catalogue = cursor.fetchall()
 
-            cursor.execute("SELECT * FROM film LIMIT 1")
-            principal = cursor.fetchone()
-    finally:
-        conn.close()
+    # Film à l'affiche : le premier de la liste
+    principal = catalogue[0] if catalogue else None
 
     return render_template('cinema.html', principal=principal, catalogue=catalogue)
 
 
 @app.route('/cinema/<int:id_cinema>')
 def cinema_detail(id_cinema):
-    conn = get_db_connection()
-    try:
+    with get_db_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute("SELECT * FROM film WHERE id = %s", (id_cinema,))
             cinema = cursor.fetchone()
@@ -42,21 +67,63 @@ def cinema_detail(id_cinema):
             if cinema is None:
                 abort(404)
 
-            query_seances = """
+            cursor.execute(
+                """
                 SELECT seance.date_heure, seance.tarif, salle.nom AS nom_salle
                 FROM seance
-                JOIN salle ON seance.id_salle = salle.id
+                JOIN salle ON seance.id_salle = salle.numero
                 WHERE seance.id_film = %s
                 ORDER BY seance.date_heure ASC
-            """
-            cursor.execute(query_seances, (id_cinema,))
+                """,
+                (id_cinema,)
+            )
             seances = cursor.fetchall()
-    finally:
-        conn.close()
 
     return render_template('film.html', cinema=cinema, seances=seances)
 
 
+@app.route('/seances/<int:num_salle>')
+def seances(num_salle):
+    with get_db_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(QUERY_SEANCES_SALLE, (num_salle,))
+            lignes = cursor.fetchall()
+
+    print("Salle", num_salle, ":", lignes)
+
+    return render_template('seances.html', num_salle=num_salle, seances=lignes)
+
+
+# ---------------------------------------------------------------
+# Route appelée par la carte Arduino : réponse JSON
+# ---------------------------------------------------------------
+@app.route('/getseance/<int:num_salle>')
+def get_seance(num_salle):
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute(QUERY_SEANCES_SALLE, (num_salle,))
+                lignes = cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur BDD :", e)
+        return jsonify({"erreur": "Base de données indisponible"}), 500
+
+    resultat = [
+        {
+            "horaire": l['date_heure'].strftime('%Hh%M'),
+            "titre": l['titre'],
+            "version": version_film(l['langue']),
+            "interdiction": "16" if l['interdit_16'] else ""
+        }
+        for l in lignes
+    ]
+
+    return jsonify(resultat)
+
+
+# ---------------------------------------------------------------
+# Formulaire d'ajout d'un film
+# ---------------------------------------------------------------
 @app.route('/form')
 def formulaire():
     return render_template('formulaire.html')
@@ -79,16 +146,7 @@ def enregistrer():
 
     restriction_age = '-16 ans' if interdit_16 else 'Tout public'
 
-    print("----- Nouvelle séance -----")
-    print("Titre :", titre)
-    print("Durée :", duree, "min")
-    print("Langue :", langue)
-    print("Interdit -16 ans :", bool(interdit_16))
-    print("Résumé :", resume)
-    print("Affiche :", affiche)
-
-    conn = get_db_connection()
-    try:
+    with get_db_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute(
                 "INSERT INTO film (titre, duree, interdit_16, langue, resume, affiche, restriction_age) "
@@ -96,8 +154,6 @@ def enregistrer():
                 (titre, duree, interdit_16, langue, resume, affiche, restriction_age)
             )
         conn.commit()
-    finally:
-        conn.close()
 
     return render_template('confirmation.html', titre=titre)
 

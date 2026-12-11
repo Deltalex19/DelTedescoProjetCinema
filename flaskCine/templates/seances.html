@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block titre %}Séances salle {{ num_salle }}{% endblock %}
+
+{% block contenu %}
+<div class="container">
+    <h4 class="section-titre mb-3">Vous avez choisi la salle numéro {{ num_salle }}</h4>
+
+    {% if seances %}
+    <ul>
+        {% for s in seances %}
+        <li>{{ s.titre }}
+            <ul>
+                <li>Horaire : {{ s.date_heure.strftime('%d/%m/%Y à %Hh%M') }}</li>
+                <li>Version : {% if s.langue == 'francais' %}VF{% else %}VOSTR{% endif %}</li>
+                <li>Interdiction : {% if s.interdit_16 %}-16 ans{% else %}Aucune{% endif %}</li>
+            </ul>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>Aucune séance à venir dans cette salle.</p>
+    {% endif %}
+</div>
+{% endblock %}
